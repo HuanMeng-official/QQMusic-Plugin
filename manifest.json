@@ -1,0 +1,105 @@
+{
+  "apiVersion": 1,
+  "id": "qq-music",
+  "name": "QQ 音乐",
+  "version": "0.0.1",
+  "author": "幻梦official",
+  "description": "接入 QQ 音乐：支持微信扫码 / Cookie 登录与自动续期、左抽屉歌单快捷入口、雷达推荐与猜你喜欢电台、右键我喜欢收藏 / 热评 / 相似歌曲、无版权过滤与自动跳过、跨插件换源兜底，以及最高臻品母带音质与 QRC 逐字双语歌词。",
+  "entry": "index.js",
+  "capabilities": [
+    "music-source",
+    "lyrics-provider",
+    "stream-fallback",
+    "auth",
+    "lifecycle",
+    "ui-extension",
+    "player-controller"
+  ],
+  "permissions": {
+    "network": [
+      "y.qq.com",
+      "*.y.qq.com",
+      "*.qqmusic.qq.com",
+      "*.tc.qq.com",
+      "*.gtimg.cn",
+      "*.qpic.cn",
+      "*.qlogo.cn",
+      "open.weixin.qq.com",
+      "lp.open.weixin.qq.com"
+    ],
+    "allowLocalNetwork": false,
+    "secrets": true,
+    "playerRead": true,
+    "playerControl": true,
+    "queueWrite": true,
+    "ui": true
+  },
+  "configSchema": [
+    {
+      "key": "quality",
+      "type": "select",
+      "label": "播放音质",
+      "description": "请求 QQ 音乐音频流时优先使用的音质档位（高品 / 无损 / 臻品需账号具备对应绿钻或超级会员权益；不可用时自动向下兼容）。",
+      "default": "flac",
+      "options": [
+        { "value": "m4a_96", "label": "流畅 (M4A 96k)" },
+        { "value": "mp3_128", "label": "标准 (MP3 128k)" },
+        { "value": "ogg_192", "label": "较高 (OGG 192k)" },
+        { "value": "mp3_320", "label": "极高 (MP3 320k)" },
+        { "value": "ogg_320", "label": "高品质 (OGG 320k)" },
+        { "value": "flac", "label": "SQ 无损 (FLAC)" },
+        { "value": "atmos_2", "label": "臻品音质 2.0 (Hi-Res)" },
+        { "value": "master", "label": "臻品母带 (Master)" }
+      ]
+    },
+    {
+      "key": "allowVipTrial",
+      "type": "boolean",
+      "label": "允许播放 VIP 试听片段",
+      "description": "关闭后，遇到无会员权限的 VIP 曲目将直接提示需要会员，而非播放试听片段。",
+      "default": false
+    },
+    {
+      "key": "filterUnplayable",
+      "type": "boolean",
+      "label": "过滤无版权与无权限曲目",
+      "description": "开启后，在搜索、歌单、专辑和推荐列表中自动隐藏无版权或当前账号无权限播放的曲目。",
+      "default": false
+    },
+    {
+      "key": "autoSkipUnplayable",
+      "type": "boolean",
+      "label": "遇到无权限 / 无版权曲目时自动切下一首",
+      "description": "开启后，QQ 音乐曲目因 VIP 限制或无版权无法播放时自动跳过（带连续跳过熔断保护，避免死循环）。",
+      "default": false
+    },
+    {
+      "key": "showPlaylistsInDrawer",
+      "type": "boolean",
+      "label": "在左侧抽屉显示我的 QQ 音乐歌单",
+      "description": "开启后，会在左侧歌单抽屉底部注册可折叠的「QQ 音乐歌单」快捷入口（含雷达推荐、猜你喜欢电台与登录后同步的个人歌单）。",
+      "default": true
+    },
+    {
+      "key": "enableLocalCoverMatch",
+      "type": "boolean",
+      "label": "为本地无封面歌曲匹配 QQ 音乐封面",
+      "description": "开启后，本地歌曲缺少内嵌封面时自动从 QQ 音乐搜索匹配高清封面并缓存到本地。",
+      "default": true
+    },
+    {
+      "key": "enableLocalMatch",
+      "type": "boolean",
+      "label": "为本地无歌词曲目匹配 QQ 音乐歌词",
+      "description": "开启后，本地歌曲缺少内嵌和 .lrc 歌词时自动从 QQ 音乐搜索匹配逐字 / 双语歌词并缓存。",
+      "default": true
+    },
+    {
+      "key": "enableStreamFallback",
+      "type": "boolean",
+      "label": "为其他音源无版权 / VIP 曲目换源兜底",
+      "description": "开启后，当其他在线音源（如网易云）因无版权或 VIP 限制无法播放时，自动尝试从 QQ 音乐匹配可播音频流接管播放。",
+      "default": false
+    }
+  ]
+}
