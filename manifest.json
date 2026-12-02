@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "qq-music",
   "name": "QQ 音乐",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "author": "幻梦official",
   "description": "接入 QQ 音乐：支持微信扫码 / Cookie 登录与自动续期、左抽屉歌单快捷入口、雷达推荐与猜你喜欢电台、右键我喜欢收藏 / 热评 / 相似歌曲、无版权过滤与自动跳过、跨插件换源兜底，以及最高臻品母带音质与 QRC 逐字双语歌词。",
   "entry": "index.js",
