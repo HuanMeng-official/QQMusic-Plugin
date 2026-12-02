@@ -760,6 +760,15 @@ async function resolveStreamForTrack(track, { quality, signal } = {}) {
   const songmids = candidates.map(() => songMid);
   const songtypes = candidates.map(() => songType);
 
+  const resolveDeadline = Date.now() + 14000;
+  const remainingTimeoutMs = () => Math.max(3000, Math.min(8000, resolveDeadline - Date.now()));
+  const hasBudgetForFallback = (err) => {
+    if (signal?.aborted) return false;
+    // 主/备网关都已因纯网络超时失败时，再串行尝试无签名/游客通道只会白白放大弱网阻塞时间
+    if (err?.code === "TIMEOUT" && resolveDeadline - Date.now() <= 4000) return false;
+    return resolveDeadline - Date.now() > 2500;
+  };
+
   const requestVkey = async ({
     files,
     mids,
@@ -780,7 +789,13 @@ async function resolveStreamForTrack(track, { quality, signal } = {}) {
         platform: "20",
         ctx: 0,
       },
-      { platform: "desktop", sign: useSign, signal, anonymous },
+      {
+        platform: "desktop",
+        sign: useSign,
+        signal,
+        anonymous,
+        timeoutMs: remainingTimeoutMs(),
+      },
     );
 
   let vkeyData;
@@ -793,7 +808,7 @@ async function resolveStreamForTrack(track, { quality, signal } = {}) {
       anonymous: false,
     });
   } catch (err) {
-    if (signal?.aborted) throw err;
+    if (!hasBudgetForFallback(err)) throw err;
     ctx.logger.warn(
       `UrlGetVkey 主通道失败 (${songMid}): ${err?.code || "ERR"} ${err?.message || err}，尝试回退无签名通道`,
     );
@@ -806,7 +821,7 @@ async function resolveStreamForTrack(track, { quality, signal } = {}) {
         anonymous: false,
       });
     } catch (fallbackErr) {
-      if (signal?.aborted || !cred?.musickey) throw fallbackErr;
+      if (!cred?.musickey || !hasBudgetForFallback(fallbackErr)) throw fallbackErr;
       ctx.logger.warn(
         `UrlGetVkey 账号通道失败 (${songMid}): ${fallbackErr?.code || "ERR"} ${fallbackErr?.message || fallbackErr}，回退访客通道尝试免费流`,
       );

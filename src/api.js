@@ -472,19 +472,22 @@ export function createQQMusicClient(ctx) {
       if (cookieHeader) headers.Cookie = cookieHeader;
     }
 
-    const doPost = async (targetUrl) =>
+    const primaryTimeout = Math.max(3000, Number(timeoutMs) || 10000);
+    const fallbackTimeout = Math.max(3000, Math.min(primaryTimeout, 6000));
+
+    const doPost = async (targetUrl, ms) =>
       ctx.http.fetch(targetUrl, {
         method: "POST",
         headers,
         body,
-        timeoutMs,
+        timeoutMs: ms,
         signal,
       });
 
     let res;
     let usedUrl = primaryUrl;
     try {
-      res = await doPost(primaryUrl);
+      res = await doPost(primaryUrl, primaryTimeout);
     } catch (err) {
       const retryable =
         !signal?.aborted &&
@@ -495,7 +498,7 @@ export function createQQMusicClient(ctx) {
       if (!retryable) throw err;
       usedUrl = fallbackUrl;
       try {
-        res = await doPost(fallbackUrl);
+        res = await doPost(fallbackUrl, fallbackTimeout);
       } catch (fallbackErr) {
         ctx.logger.warn(
           `QQ 音乐备用网关请求失败 [${reqLabel}] (${safeUrlForLog(fallbackUrl)}): ${fallbackErr?.code || "ERR"} ${fallbackErr?.message || fallbackErr}`,
@@ -543,6 +546,7 @@ export function createQQMusicClient(ctx) {
       allowErrorCodes = null,
       requireLogin = false,
       anonymous = false,
+      timeoutMs = 10000,
     } = {},
   ) {
     if (requireLogin && !(await hasSession())) {
@@ -559,6 +563,7 @@ export function createQQMusicClient(ctx) {
           commOverride,
           skipAutoRefresh,
           anonymous,
+          timeoutMs,
         },
       );
       return res?.req;
